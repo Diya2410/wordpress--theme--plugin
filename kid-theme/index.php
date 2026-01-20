@@ -1,28 +1,17 @@
 <?php get_header(); ?>
 
-<?php
-$args = array(
-  'post_type' => 'post',
-  'posts_per_page' => 3
-);
+<main class="site-content">
+    <h1>Welcome to Kid Theme</h1>
 
-$query = new WP_Query($args);
+    <p>This message is coming from the plugin:</p>
 
-if($query->have_posts()){
-
-  while($query->have_posts()){
-    $query->the_post();
-    ?>
-    <h2><?php the_title(); ?></h2>
-    <p><?php the_excerpt(); ?></p>
     <?php
-  }
-
-  wp_reset_postdata();
-
-}else{
-  echo "<p>No posts found</p>";
-}
-?>
+        if ( shortcode_exists( 'kid_message' ) ) {
+            echo do_shortcode( '[kid_message]' );
+        } else {
+            echo '<p>Plugin not active</p>';
+        }
+    ?>
+</main>
 
 <?php get_footer(); ?>

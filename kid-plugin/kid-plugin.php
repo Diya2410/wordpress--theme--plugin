@@ -1,49 +1,82 @@
 <?php
 /*
 Plugin Name: Kid Plugin
-Description: Custom plugin with shortcode and admin settings
+Description: Simple custom plugin with admin setting and shortcode
 Author: Diya
+Version: 1.0
 */
 
-// Add admin menu
-add_action('admin_menu', 'kid_add_admin_menu');
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
+/* add admin menu */
+add_action( 'admin_menu', 'kid_add_admin_menu' );
 
 function kid_add_admin_menu() {
-  add_options_page(
-    'Kid Plugin Settings',
-    'Kid Plugin',
-    'manage_options',
-    'kid-plugin',
-    'kid_settings_page'
-  );
+    add_options_page(
+        'Kid Plugin Settings',
+        'Kid Plugin',
+        'manage_options',
+        'kid-plugin',
+        'kid_settings_page'
+    );
 }
 
-// Settings page HTML
+/* register settings */
+add_action( 'admin_init', 'kid_register_settings' );
+
+function kid_register_settings() {
+
+    register_setting(
+        'kid_plugin_group',
+        'kid_message',
+        'sanitize_text_field'
+    );
+
+    add_settings_section(
+        'kid_plugin_section',
+        'Message Settings',
+        null,
+        'kid-plugin'
+    );
+
+    add_settings_field(
+        'kid_message_field',
+        'Message Text',
+        'kid_message_field_callback',
+        'kid-plugin',
+        'kid_plugin_section'
+    );
+}
+
+/* input field */
+function kid_message_field_callback() {
+    $value = get_option( 'kid_message', 'Hello Guest' );
+    echo '<input type="text" name="kid_message" value="' . esc_attr( $value ) . '" class="regular-text">';
+}
+
+/* settings page */
 function kid_settings_page() {
+    ?>
+    <div class="wrap">
+        <h1>Kid Plugin Settings</h1>
 
-  if (isset($_POST['kid_message'])) {
-    update_option('kid_message', sanitize_text_field($_POST['kid_message']));
-    echo '<div class="updated"><p>Settings saved</p></div>';
-  }
-
-  $message = get_option('kid_message', 'Hello Guest');
-  ?>
-  <div class="wrap">
-    <h2>Kid Plugin Settings</h2>
-    <form method="post">
-      <label>Message Text:</label><br><br>
-      <input type="text" name="kid_message" value="<?php echo esc_attr($message); ?>" />
-      <br><br>
-      <input type="submit" value="Save" class="button button-primary">
-    </form>
-  </div>
-  <?php
+        <form method="post" action="options.php">
+            <?php
+            settings_fields( 'kid_plugin_group' );
+            do_settings_sections( 'kid-plugin' );
+            submit_button();
+            ?>
+        </form>
+    </div>
+    <?php
 }
 
-// Shortcode
-add_shortcode('kid_message', 'kid_message_shortcode');
+/* shortcode */
+add_shortcode( 'kid_message', 'kid_message_shortcode' );
 
 function kid_message_shortcode() {
-  $message = get_option('kid_message', 'Hello Guest');
-  return "<h3>" . esc_html($message) . "</h3>";
+    $message = get_option( 'kid_message', 'Hello Guest' );
+    return '<h3>' . esc_html( $message ) . '</h3>';
 }
